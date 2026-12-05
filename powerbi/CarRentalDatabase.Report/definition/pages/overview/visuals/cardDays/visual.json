@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "cardDays",
+  "position": {
+    "x": 1034,
+    "y": 16,
+    "z": 4000,
+    "width": 226,
+    "height": 64,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reservation_facts"
+                    }
+                  },
+                  "Property": "Avg Rental Days"
+                }
+              },
+              "queryRef": "reservation_facts.Avg Rental Days",
+              "nativeQueryRef": "Avg Rental Days"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Average rental days'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

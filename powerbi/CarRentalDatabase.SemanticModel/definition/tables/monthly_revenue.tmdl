@@ -1,0 +1,61 @@
+table monthly_revenue
+	lineageTag: a7b0b55b-72a3-523e-ab73-9aa57225be3f
+
+	measure 'Charged Revenue' = SUM ( monthly_revenue[revenue] )
+		formatString: R #,0
+		lineageTag: 8d40e5ca-afe9-57bf-a846-9ea7b034a069
+
+	column month
+		dataType: dateTime
+		formatString: yyyy-mm
+		lineageTag: cf9d583c-e67c-5950-9a9e-e1e029a95186
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = User
+
+	column branch
+		dataType: string
+		lineageTag: ffbface6-9d20-5ded-b9db-11cae1c2acc2
+		summarizeBy: none
+		sourceColumn: branch
+
+		annotation SummarizationSetBy = User
+
+	column charge_type
+		dataType: string
+		lineageTag: 07f38d4e-1f9e-5e71-a117-97661f0ff31e
+		summarizeBy: none
+		sourceColumn: charge_type
+
+		annotation SummarizationSetBy = User
+
+	column reservations
+		dataType: int64
+		lineageTag: feaaf03c-7fe6-5148-a5e0-7df4b85d917d
+		summarizeBy: none
+		sourceColumn: reservations
+
+		annotation SummarizationSetBy = User
+
+	column revenue
+		dataType: double
+		formatString: #,0
+		lineageTag: 4195be18-d28a-59e7-aa94-55e2c7f5469c
+		summarizeBy: none
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = User
+
+	partition monthly_revenue = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-car-rental-database/main/data/reports/monthly_revenue.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"month", "branch", "charge_type", "reservations", "revenue"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"month", type date}, {"branch", type text}, {"charge_type", type text}, {"reservations", Int64.Type}, {"revenue", type number}}, "en-US")
+				in
+				    Typed
+

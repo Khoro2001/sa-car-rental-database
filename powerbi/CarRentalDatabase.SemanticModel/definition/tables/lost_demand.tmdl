@@ -1,0 +1,73 @@
+table lost_demand
+	lineageTag: 6d540e46-3b03-50ca-b4cb-640cd112741d
+
+	measure 'Revenue Turned Away' = CALCULATE ( SUM ( lost_demand[estimated_revenue] ), lost_demand[reason_code] = "RN001" )
+		formatString: R #,0
+		lineageTag: 6392641d-fca2-567c-b659-e6f2f5d56152
+
+	measure 'Refused Requests' = CALCULATE ( SUM ( lost_demand[requests] ), lost_demand[reason_code] = "RN001" )
+		formatString: #,0
+		lineageTag: a7e139a2-0711-5378-8ca3-16b5336d1ffd
+
+	column month
+		dataType: dateTime
+		formatString: yyyy-mm
+		lineageTag: fecb53f0-7a19-5db7-8510-42be743061de
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = User
+
+	column branch
+		dataType: string
+		lineageTag: 36f4c108-3ed7-5296-86b8-db75f4f338aa
+		summarizeBy: none
+		sourceColumn: branch
+
+		annotation SummarizationSetBy = User
+
+	column category_code
+		dataType: string
+		lineageTag: 31d1a4bf-4bf1-5b4b-8a54-87d065e2568c
+		summarizeBy: none
+		sourceColumn: category_code
+
+		annotation SummarizationSetBy = User
+
+	column reason_code
+		dataType: string
+		lineageTag: 2b5541e3-a46f-5ac6-a3c1-cb8f98bcecb3
+		summarizeBy: none
+		sourceColumn: reason_code
+
+		annotation SummarizationSetBy = User
+
+	column requests
+		dataType: int64
+		lineageTag: c2ab4e62-906e-520d-87ad-16b9219fd242
+		summarizeBy: none
+		sourceColumn: requests
+
+		annotation SummarizationSetBy = User
+
+	column estimated_revenue
+		dataType: double
+		formatString: #,0
+		lineageTag: a4575504-dd66-5818-9268-ee08895f5d2f
+		summarizeBy: none
+		sourceColumn: estimated_revenue
+
+		annotation SummarizationSetBy = User
+
+	partition lost_demand = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-car-rental-database/main/data/reports/lost_demand.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"month", "branch", "category_code", "reason_code", "requests", "estimated_revenue"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"month", type date}, {"branch", type text}, {"category_code", type text}, {"reason_code", type text}, {"requests", Int64.Type}, {"estimated_revenue", type number}}, "en-US")
+				in
+				    Typed
+

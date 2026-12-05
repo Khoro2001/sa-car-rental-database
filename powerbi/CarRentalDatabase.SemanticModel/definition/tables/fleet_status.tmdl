@@ -1,0 +1,130 @@
+table fleet_status
+	lineageTag: 65fd73a8-f6a6-5c3a-8329-2bf4b4f281b4
+
+	measure Cars = COUNTROWS ( fleet_status )
+		formatString: #,0
+		lineageTag: 35ebc39f-a25c-559a-83a2-1bd02482d69e
+
+	measure 'Cars Due Service Soon' = CALCULATE ( COUNTROWS ( fleet_status ), fleet_status[km_to_next_service] < 1500 )
+		formatString: #,0
+		lineageTag: 67d81045-40e4-5ce6-8b2f-f4aa4b266c78
+
+	column vehicle_id
+		dataType: int64
+		lineageTag: e3581886-4f9b-5dc0-8a14-4b2269231cf7
+		summarizeBy: none
+		sourceColumn: vehicle_id
+
+		annotation SummarizationSetBy = User
+
+	column registration
+		dataType: string
+		lineageTag: ac940f8d-92cc-5f22-bb7f-200e998f2082
+		summarizeBy: none
+		sourceColumn: registration
+
+		annotation SummarizationSetBy = User
+
+	column make
+		dataType: string
+		lineageTag: fe70c0c2-1b0b-572b-ab53-f3c0aa1139a9
+		summarizeBy: none
+		sourceColumn: make
+
+		annotation SummarizationSetBy = User
+
+	column model
+		dataType: string
+		lineageTag: 82cd9aea-25e0-5f09-bdc1-099de26f7c9d
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = User
+
+	column category_code
+		dataType: string
+		lineageTag: 90fbde2d-882b-52db-b167-0b149f3012d3
+		summarizeBy: none
+		sourceColumn: category_code
+
+		annotation SummarizationSetBy = User
+
+	column current_branch
+		dataType: string
+		lineageTag: f0b44e85-2969-5016-83df-fdb985676ffb
+		summarizeBy: none
+		sourceColumn: current_branch
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 7c78620f-8549-5010-96ce-bd53293209b2
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column model_year
+		dataType: int64
+		lineageTag: 7f17ac94-dc7e-5b01-9b55-cf69b67edcb5
+		summarizeBy: none
+		sourceColumn: model_year
+
+		annotation SummarizationSetBy = User
+
+	column acquired_on
+		dataType: dateTime
+		lineageTag: e80f554b-4e9a-5590-8b34-c4861d03ae39
+		summarizeBy: none
+		sourceColumn: acquired_on
+
+		annotation SummarizationSetBy = User
+
+	column odometer_km
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8513ca70-b0bf-582d-b60b-d25f8896886a
+		summarizeBy: none
+		sourceColumn: odometer_km
+
+		annotation SummarizationSetBy = User
+
+	column km_to_next_service
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4d53c823-7870-57f1-96c0-3f85cc1623e9
+		summarizeBy: none
+		sourceColumn: km_to_next_service
+
+		annotation SummarizationSetBy = User
+
+	column rentals
+		dataType: int64
+		lineageTag: 82d90b54-3a3a-5e9f-bcd4-b2f0a8a95b48
+		summarizeBy: none
+		sourceColumn: rentals
+
+		annotation SummarizationSetBy = User
+
+	column maintenance_cost
+		dataType: double
+		formatString: #,0
+		lineageTag: 99e6bcf7-5df7-5610-893e-5e91409a6f23
+		summarizeBy: none
+		sourceColumn: maintenance_cost
+
+		annotation SummarizationSetBy = User
+
+	partition fleet_status = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-car-rental-database/main/data/reports/fleet_status.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"vehicle_id", "registration", "make", "model", "category_code", "current_branch", "status", "model_year", "acquired_on", "odometer_km", "km_to_next_service", "rentals", "maintenance_cost"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"vehicle_id", Int64.Type}, {"registration", type text}, {"make", type text}, {"model", type text}, {"category_code", type text}, {"current_branch", type text}, {"status", type text}, {"model_year", Int64.Type}, {"acquired_on", type date}, {"odometer_km", Int64.Type}, {"km_to_next_service", Int64.Type}, {"rentals", Int64.Type}, {"maintenance_cost", type number}}, "en-US")
+				in
+				    Typed
+

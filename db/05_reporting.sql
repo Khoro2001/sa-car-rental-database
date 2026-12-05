@@ -137,7 +137,7 @@ SELECT c.customer_id, cu.loyalty_tier, cu.home_province,
             WHEN extract(year FROM age(cu.date_of_birth)) < 60 THEN '45-59' ELSE '60+' END AS age_band,
        c.rentals, coalesce(round(c.revenue, 2), 0) AS revenue,
        local_date(c.first_rental) AS first_rental, local_date(c.last_rental) AS last_rental,
-       CASE WHEN c.rentals = 0 THEN 'Never rented'
+       CASE WHEN c.rentals = 0 THEN 'No completed rental'
             WHEN c.last_rental < now() - interval '9 months' THEN 'Lapsed'
             WHEN c.rentals >= 4 THEN 'Loyal'
             WHEN c.first_rental > now() - interval '3 months' THEN 'New'
@@ -183,7 +183,7 @@ SELECT
     (SELECT round(100.0 * count(*) FILTER (WHERE had_damage) / nullif(count(*) FILTER (WHERE status = 'completed'), 0), 1) FROM cur) AS damage_rate_pct,
     (SELECT sum(requests) FROM reporting.lost_demand WHERE month > current_date - 365) AS rejected_requests_12m,
     (SELECT round(sum(estimated_revenue)) FROM reporting.lost_demand WHERE month > current_date - 365 AND reason_code = 'RN001') AS lost_revenue_no_car_12m,
-    (SELECT round(avg(utilisation_pct), 1) FROM reporting.monthly_utilisation
+    (SELECT round(100 * sum(rented_days) / sum(fleet_days), 1) FROM reporting.monthly_utilisation
       WHERE month >= date_trunc('month', current_date - 365) AND month < date_trunc('month', current_date)) AS avg_utilisation_pct,
     (SELECT count(*) FROM rental.vehicle WHERE status <> 'retired')                   AS fleet_size,
     (SELECT count(*) FROM reporting.reconciliation_exceptions)                       AS reconciliation_exceptions,

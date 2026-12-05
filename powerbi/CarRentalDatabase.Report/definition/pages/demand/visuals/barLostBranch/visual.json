@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "barLostBranch",
+  "position": {
+    "x": 20,
+    "y": 96,
+    "z": 3000,
+    "width": 610,
+    "height": 300,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "lost_demand"
+                    }
+                  },
+                  "Property": "branch"
+                }
+              },
+              "queryRef": "lost_demand.branch",
+              "nativeQueryRef": "branch"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "lost_demand"
+                    }
+                  },
+                  "Property": "Revenue Turned Away"
+                }
+              },
+              "queryRef": "lost_demand.Revenue Turned Away",
+              "nativeQueryRef": "Revenue Turned Away"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Revenue turned away by branch'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

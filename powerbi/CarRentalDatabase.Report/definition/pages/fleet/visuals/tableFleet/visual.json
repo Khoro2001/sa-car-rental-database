@@ -1,0 +1,186 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "tableFleet",
+  "position": {
+    "x": 20,
+    "y": 412,
+    "z": 5000,
+    "width": 1240,
+    "height": 288,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fleet_status"
+                    }
+                  },
+                  "Property": "registration"
+                }
+              },
+              "queryRef": "fleet_status.registration",
+              "nativeQueryRef": "registration"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fleet_status"
+                    }
+                  },
+                  "Property": "make"
+                }
+              },
+              "queryRef": "fleet_status.make",
+              "nativeQueryRef": "make"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fleet_status"
+                    }
+                  },
+                  "Property": "model"
+                }
+              },
+              "queryRef": "fleet_status.model",
+              "nativeQueryRef": "model"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fleet_status"
+                    }
+                  },
+                  "Property": "category_code"
+                }
+              },
+              "queryRef": "fleet_status.category_code",
+              "nativeQueryRef": "category_code"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fleet_status"
+                    }
+                  },
+                  "Property": "current_branch"
+                }
+              },
+              "queryRef": "fleet_status.current_branch",
+              "nativeQueryRef": "current_branch"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fleet_status"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "fleet_status.status",
+              "nativeQueryRef": "status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fleet_status"
+                    }
+                  },
+                  "Property": "odometer_km"
+                }
+              },
+              "queryRef": "fleet_status.odometer_km",
+              "nativeQueryRef": "odometer_km"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fleet_status"
+                    }
+                  },
+                  "Property": "km_to_next_service"
+                }
+              },
+              "queryRef": "fleet_status.km_to_next_service",
+              "nativeQueryRef": "km_to_next_service"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fleet_status"
+                    }
+                  },
+                  "Property": "rentals"
+                }
+              },
+              "queryRef": "fleet_status.rentals",
+              "nativeQueryRef": "rentals"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fleet_status"
+                    }
+                  },
+                  "Property": "maintenance_cost"
+                }
+              },
+              "queryRef": "fleet_status.maintenance_cost",
+              "nativeQueryRef": "maintenance_cost"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Fleet status'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

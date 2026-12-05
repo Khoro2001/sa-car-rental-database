@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "cardPerRental",
+  "position": {
+    "x": 788,
+    "y": 16,
+    "z": 3000,
+    "width": 230,
+    "height": 64,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "reservation_facts"
+                    }
+                  },
+                  "Property": "Revenue per Rental"
+                }
+              },
+              "queryRef": "reservation_facts.Revenue per Rental",
+              "nativeQueryRef": "Revenue per Rental"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Revenue per rental'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

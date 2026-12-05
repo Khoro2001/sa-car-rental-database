@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "CarRentalDatabase"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e0c8043d-993f-538f-bd48-9936cd0502ef"
+  }
+}

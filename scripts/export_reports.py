@@ -61,7 +61,7 @@ def main(dsn=DSN):
         counts = dict(con.execute("""SELECT relname, n_live_tup FROM pg_stat_user_tables WHERE schemaname = 'rental'""").fetchall())
         kpi["table_rows"] = {k: counts[k] for k in sorted(counts)}
         kpi["functions"] = con.execute("SELECT count(*) FROM pg_proc WHERE pronamespace = 'rental'::regnamespace").fetchone()[0]
-        kpi["reporting_views"] = len(VIEWS) + 1
+        kpi["reporting_views"] = con.execute("SELECT count(*) FROM pg_views WHERE schemaname = 'reporting'").fetchone()[0]
         (OUT / "kpi_summary.json").write_text(json.dumps(kpi, indent=2, default=lambda o: float(o) if isinstance(o, Decimal) else str(o)))
         (ROOT / "docs" / "erd.md").write_text("# Entity-relationship diagram\n\nGenerated from the live database catalogue "
                                               "by `scripts/export_reports.py` (the audit log is left out for readability).\n\n"

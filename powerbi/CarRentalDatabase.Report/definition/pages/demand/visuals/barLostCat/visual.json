@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "barLostCat",
+  "position": {
+    "x": 650,
+    "y": 96,
+    "z": 4000,
+    "width": 610,
+    "height": 300,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "lost_demand"
+                    }
+                  },
+                  "Property": "category_code"
+                }
+              },
+              "queryRef": "lost_demand.category_code",
+              "nativeQueryRef": "category_code"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "lost_demand"
+                    }
+                  },
+                  "Property": "Revenue Turned Away"
+                }
+              },
+              "queryRef": "lost_demand.Revenue Turned Away",
+              "nativeQueryRef": "Revenue Turned Away"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Revenue turned away by category'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

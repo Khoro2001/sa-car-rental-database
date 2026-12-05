@@ -107,7 +107,7 @@ $$;
 --
 -- Candidates are ordered "best fit": the car whose existing bookings sit closest around the
 -- requested period comes first. Packing bookings tightly leaves free time in long, usable
--- blocks instead of scattering short gaps across the fleet (measured: far fewer refusals).
+-- blocks instead of scattering short gaps across the fleet.
 CREATE FUNCTION available_vehicles(p_category text, p_pickup_branch smallint, p_return_branch smallint,
                                    p_from timestamptz, p_to timestamptz, p_as_of timestamptz DEFAULT now())
 RETURNS TABLE (vehicle_id integer, idle_hours_before numeric, idle_hours_after numeric)

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "cardOneWay",
+  "position": {
+    "x": 852,
+    "y": 16,
+    "z": 2000,
+    "width": 408,
+    "height": 64,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "branch_flows"
+                    }
+                  },
+                  "Property": "One-way Rentals"
+                }
+              },
+              "queryRef": "branch_flows.One-way Rentals",
+              "nativeQueryRef": "One-way Rentals"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'One-way rentals'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

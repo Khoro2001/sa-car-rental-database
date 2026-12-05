@@ -1,0 +1,88 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "tableFlows",
+  "position": {
+    "x": 650,
+    "y": 412,
+    "z": 6000,
+    "width": 610,
+    "height": 288,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "branch_flows"
+                    }
+                  },
+                  "Property": "from_branch"
+                }
+              },
+              "queryRef": "branch_flows.from_branch",
+              "nativeQueryRef": "from_branch"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "branch_flows"
+                    }
+                  },
+                  "Property": "to_branch"
+                }
+              },
+              "queryRef": "branch_flows.to_branch",
+              "nativeQueryRef": "to_branch"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "branch_flows"
+                    }
+                  },
+                  "Property": "rentals"
+                }
+              },
+              "queryRef": "branch_flows.rentals",
+              "nativeQueryRef": "rentals"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Rentals between branches'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

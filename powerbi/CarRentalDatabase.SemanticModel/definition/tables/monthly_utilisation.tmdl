@@ -1,0 +1,60 @@
+table monthly_utilisation
+	lineageTag: c1c9b6ba-16dd-5618-baa2-ebf0c5ce32a5
+
+	measure Utilisation = DIVIDE ( SUM ( monthly_utilisation[rented_days] ), SUM ( monthly_utilisation[fleet_days] ) )
+		formatString: 0.0%
+		lineageTag: 2de90776-622f-5cf7-87e4-5559e7e8c1bb
+
+	column month
+		dataType: dateTime
+		formatString: yyyy-mm
+		lineageTag: 8afd5b79-5b22-556c-9b1e-9177cf4b6ad2
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = User
+
+	column category_code
+		dataType: string
+		lineageTag: 924db351-42a9-573f-aed1-914e72bad1fa
+		summarizeBy: none
+		sourceColumn: category_code
+
+		annotation SummarizationSetBy = User
+
+	column fleet_days
+		dataType: double
+		lineageTag: a928ccba-b223-55c7-8074-b27f1bef2937
+		summarizeBy: none
+		sourceColumn: fleet_days
+
+		annotation SummarizationSetBy = User
+
+	column rented_days
+		dataType: double
+		lineageTag: e5c4cfd3-96e5-59b2-8608-d137bb5b1486
+		summarizeBy: none
+		sourceColumn: rented_days
+
+		annotation SummarizationSetBy = User
+
+	column utilisation_pct
+		dataType: double
+		lineageTag: 0976c6c9-fdf8-5658-b5ea-96e58e9036b7
+		summarizeBy: none
+		sourceColumn: utilisation_pct
+
+		annotation SummarizationSetBy = User
+
+	partition monthly_utilisation = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-car-rental-database/main/data/reports/monthly_utilisation.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"month", "category_code", "fleet_days", "rented_days", "utilisation_pct"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"month", type date}, {"category_code", type text}, {"fleet_days", type number}, {"rented_days", type number}, {"utilisation_pct", type number}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,100 @@
+table customer_value
+	lineageTag: d5e85176-5e06-56d9-9c7d-32682ad01a2c
+
+	measure Customers = COUNTROWS ( customer_value )
+		formatString: #,0
+		lineageTag: 1ac5e42e-f6a3-57d3-9f8c-51831b7190e9
+
+	measure 'Customer Revenue' = SUM ( customer_value[revenue] )
+		formatString: R #,0
+		lineageTag: 0d2723cc-bd38-5280-b51f-69953cd3a3c1
+
+	measure 'Revenue per Customer' = DIVIDE ( [Customer Revenue], [Customers] )
+		formatString: R #,0
+		lineageTag: be3708b9-c6a3-5e6b-84cc-98fa06132313
+
+	column customer_id
+		dataType: int64
+		lineageTag: 823bb0c8-5fda-508d-8922-a4baf786fac4
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	column loyalty_tier
+		dataType: string
+		lineageTag: 09b2064e-428b-5b00-91f5-86db912d61ab
+		summarizeBy: none
+		sourceColumn: loyalty_tier
+
+		annotation SummarizationSetBy = User
+
+	column home_province
+		dataType: string
+		lineageTag: 6286a09a-777a-54a1-a890-ca71e8fbe449
+		summarizeBy: none
+		sourceColumn: home_province
+
+		annotation SummarizationSetBy = User
+
+	column age_band
+		dataType: string
+		lineageTag: 4a088f11-7ef3-55b7-ac22-c87b8db0a86d
+		summarizeBy: none
+		sourceColumn: age_band
+
+		annotation SummarizationSetBy = User
+
+	column rentals
+		dataType: int64
+		lineageTag: 868e53f9-60fb-519e-8a3e-dde396681b67
+		summarizeBy: none
+		sourceColumn: rentals
+
+		annotation SummarizationSetBy = User
+
+	column revenue
+		dataType: double
+		formatString: #,0
+		lineageTag: a894721a-946f-53d9-ab18-494248b37625
+		summarizeBy: none
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = User
+
+	column first_rental
+		dataType: dateTime
+		lineageTag: ef6c615b-8ea2-568d-b554-87431e4df4f7
+		summarizeBy: none
+		sourceColumn: first_rental
+
+		annotation SummarizationSetBy = User
+
+	column last_rental
+		dataType: dateTime
+		lineageTag: 9c021c96-1868-5e4c-870e-b14ca37746b7
+		summarizeBy: none
+		sourceColumn: last_rental
+
+		annotation SummarizationSetBy = User
+
+	column segment
+		dataType: string
+		lineageTag: 93c76f36-7ee9-500f-8445-aa8e2aa6aa6d
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = User
+
+	partition customer_value = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-car-rental-database/main/data/reports/customer_value.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"customer_id", "loyalty_tier", "home_province", "age_band", "rentals", "revenue", "first_rental", "last_rental", "segment"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"customer_id", Int64.Type}, {"loyalty_tier", type text}, {"home_province", type text}, {"age_band", type text}, {"rentals", Int64.Type}, {"revenue", type number}, {"first_rental", type date}, {"last_rental", type date}, {"segment", type text}}, "en-US")
+				in
+				    Typed
+

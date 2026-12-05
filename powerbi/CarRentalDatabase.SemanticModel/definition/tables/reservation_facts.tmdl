@@ -1,0 +1,263 @@
+table reservation_facts
+	lineageTag: 7691a3e4-3f1b-513e-a091-7286a60749d7
+
+	measure Revenue = SUM ( reservation_facts[revenue] )
+		formatString: R #,0
+		lineageTag: 706c804e-6868-58e7-ad42-127ef10f0060
+
+	measure 'Completed Rentals' = CALCULATE ( COUNTROWS ( reservation_facts ), reservation_facts[status] = "completed" )
+		formatString: #,0
+		lineageTag: cb81a643-492f-5b6c-97cf-722681765eb4
+
+	measure 'Revenue per Rental' = DIVIDE ( CALCULATE ( [Revenue], reservation_facts[status] = "completed" ), [Completed Rentals] )
+		formatString: R #,0
+		lineageTag: c2214e38-dcab-55ca-be58-6c6b44bb8850
+
+	measure 'Avg Rental Days' = CALCULATE ( AVERAGE ( reservation_facts[booked_days] ), reservation_facts[status] = "completed" )
+		formatString: 0.0
+		lineageTag: f0192741-bea6-5762-a7f0-e9b9f6b96b4c
+
+	measure 'Cancellation Rate' = DIVIDE ( CALCULATE ( COUNTROWS ( reservation_facts ), reservation_facts[status] = "cancelled" ), COUNTROWS ( reservation_facts ) )
+		formatString: 0.0%
+		lineageTag: 1af2d5b1-bbed-5de9-accd-0d6b5b42111d
+
+	measure 'Late Return Rate' = DIVIDE ( CALCULATE ( COUNTROWS ( reservation_facts ), reservation_facts[status] = "completed", NOT ISBLANK ( reservation_facts[hours_late] ) ), [Completed Rentals] )
+		formatString: 0.0%
+		lineageTag: 37429c33-40bd-557e-8288-616182357771
+
+	measure 'Upgrade Rate' = DIVIDE ( CALCULATE ( COUNTROWS ( reservation_facts ), reservation_facts[status] = "completed", reservation_facts[was_upgraded] = TRUE () ), [Completed Rentals] )
+		formatString: 0.0%
+		lineageTag: 556cc10c-9dbf-53d9-adfd-5be2c01fc7bb
+
+	measure 'Damage Rate' = DIVIDE ( CALCULATE ( COUNTROWS ( reservation_facts ), reservation_facts[status] = "completed", reservation_facts[had_damage] = TRUE () ), [Completed Rentals] )
+		formatString: 0.0%
+		lineageTag: e2a6b226-cae6-58b2-a99c-3845d17a294c
+
+	column reservation_id
+		dataType: int64
+		lineageTag: 541fbe55-4526-559f-9eb1-fd77e0af639a
+		summarizeBy: none
+		sourceColumn: reservation_id
+
+		annotation SummarizationSetBy = User
+
+	column reference
+		dataType: string
+		lineageTag: 1848af40-839d-5588-b02c-d15e99b0d13d
+		summarizeBy: none
+		sourceColumn: reference
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: f0cdbb1a-660b-5efa-9de7-6d09c215593a
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column booked_category
+		dataType: string
+		lineageTag: a8e0b80d-34d2-5001-b51b-4674dab03294
+		summarizeBy: none
+		sourceColumn: booked_category
+
+		annotation SummarizationSetBy = User
+
+	column driven_category
+		dataType: string
+		lineageTag: f482d93e-810a-5d9a-888f-ca66a6828ed9
+		summarizeBy: none
+		sourceColumn: driven_category
+
+		annotation SummarizationSetBy = User
+
+	column was_upgraded
+		dataType: boolean
+		lineageTag: df0e7b39-a5e7-591f-a352-299998880e42
+		summarizeBy: none
+		sourceColumn: was_upgraded
+
+		annotation SummarizationSetBy = User
+
+	column pickup_branch
+		dataType: string
+		lineageTag: 581e5d61-9d67-5cae-8a48-351d3587e774
+		summarizeBy: none
+		sourceColumn: pickup_branch
+
+		annotation SummarizationSetBy = User
+
+	column return_branch
+		dataType: string
+		lineageTag: bbc9347b-6603-58fc-9c6b-bba9b9d43e2b
+		summarizeBy: none
+		sourceColumn: return_branch
+
+		annotation SummarizationSetBy = User
+
+	column is_one_way
+		dataType: boolean
+		lineageTag: 633cbc4c-13c9-59bf-b3a5-85658c735f33
+		summarizeBy: none
+		sourceColumn: is_one_way
+
+		annotation SummarizationSetBy = User
+
+	column customer_id
+		dataType: int64
+		lineageTag: 7fa95fea-7e5c-5e40-94fc-3b7072d6c04c
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	column loyalty_tier
+		dataType: string
+		lineageTag: efc53c81-b6e8-5e6f-8023-c7721bc935fc
+		summarizeBy: none
+		sourceColumn: loyalty_tier
+
+		annotation SummarizationSetBy = User
+
+	column home_province
+		dataType: string
+		lineageTag: 0ea82fb8-d586-59fb-807a-0da73f99e00b
+		summarizeBy: none
+		sourceColumn: home_province
+
+		annotation SummarizationSetBy = User
+
+	column booked_on
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 5a00c53d-2a29-5756-86c7-8edf7e11743d
+		summarizeBy: none
+		sourceColumn: booked_on
+
+		annotation SummarizationSetBy = User
+
+	column pickup_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: cb0f58c8-e84e-5bfa-9744-b052d55e7aa6
+		summarizeBy: none
+		sourceColumn: pickup_date
+
+		annotation SummarizationSetBy = User
+
+	column pickup_month
+		dataType: dateTime
+		formatString: yyyy-mm
+		lineageTag: 301f6e56-e98e-50ea-849e-d42a2d07daef
+		summarizeBy: none
+		sourceColumn: pickup_month
+
+		annotation SummarizationSetBy = User
+
+	column booked_days
+		dataType: int64
+		lineageTag: 1d9c95ae-0c04-50b0-92b1-cdd6fa6779b7
+		summarizeBy: none
+		sourceColumn: booked_days
+
+		annotation SummarizationSetBy = User
+
+	column lead_time_days
+		dataType: double
+		lineageTag: 7ca5d308-35b8-59d8-ae22-91141191735e
+		summarizeBy: none
+		sourceColumn: lead_time_days
+
+		annotation SummarizationSetBy = User
+
+	column extras
+		dataType: int64
+		lineageTag: b3074bf4-3324-52a8-a3f7-447d4bf10c0c
+		summarizeBy: none
+		sourceColumn: extras
+
+		annotation SummarizationSetBy = User
+
+	column km_driven
+		dataType: int64
+		lineageTag: 5cd0fbdd-be9c-5fc6-8d2e-988aa97612e0
+		summarizeBy: none
+		sourceColumn: km_driven
+
+		annotation SummarizationSetBy = User
+
+	column hours_late
+		dataType: double
+		lineageTag: 4bc2ae0c-32b7-54b9-a394-04893c449099
+		summarizeBy: none
+		sourceColumn: hours_late
+
+		annotation SummarizationSetBy = User
+
+	column had_damage
+		dataType: boolean
+		lineageTag: b857b8d1-3feb-5a35-af65-3a785eadde27
+		summarizeBy: none
+		sourceColumn: had_damage
+
+		annotation SummarizationSetBy = User
+
+	column quoted_total
+		dataType: double
+		formatString: #,0
+		lineageTag: f202d31a-982e-5995-b368-40273c2d17ea
+		summarizeBy: none
+		sourceColumn: quoted_total
+
+		annotation SummarizationSetBy = User
+
+	column revenue
+		dataType: double
+		formatString: #,0
+		lineageTag: ab01b0a2-3aff-5407-b55d-18ff8129ab85
+		summarizeBy: none
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = User
+
+	column revenue_base
+		dataType: double
+		formatString: #,0
+		lineageTag: fbc13856-83ab-545b-9b75-d626770ed498
+		summarizeBy: none
+		sourceColumn: revenue_base
+
+		annotation SummarizationSetBy = User
+
+	column revenue_extras
+		dataType: double
+		formatString: #,0
+		lineageTag: 55b194e7-beb8-55ec-beed-b81b2f3824f5
+		summarizeBy: none
+		sourceColumn: revenue_extras
+
+		annotation SummarizationSetBy = User
+
+	column revenue_fees
+		dataType: double
+		formatString: #,0
+		lineageTag: 3b87d2c2-ad00-5ce7-b672-28e1909dc705
+		summarizeBy: none
+		sourceColumn: revenue_fees
+
+		annotation SummarizationSetBy = User
+
+	partition reservation_facts = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-car-rental-database/main/data/reports/reservation_facts.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"reservation_id", "reference", "status", "booked_category", "driven_category", "was_upgraded", "pickup_branch", "return_branch", "is_one_way", "customer_id", "loyalty_tier", "home_province", "booked_on", "pickup_date", "pickup_month", "booked_days", "lead_time_days", "extras", "km_driven", "hours_late", "had_damage", "quoted_total", "revenue", "revenue_base", "revenue_extras", "revenue_fees"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"reservation_id", Int64.Type}, {"reference", type text}, {"status", type text}, {"booked_category", type text}, {"driven_category", type text}, {"was_upgraded", type logical}, {"pickup_branch", type text}, {"return_branch", type text}, {"is_one_way", type logical}, {"customer_id", Int64.Type}, {"loyalty_tier", type text}, {"home_province", type text}, {"booked_on", type date}, {"pickup_date", type date}, {"pickup_month", type date}, {"booked_days", Int64.Type}, {"lead_time_days", type number}, {"extras", Int64.Type}, {"km_driven", Int64.Type}, {"hours_late", type number}, {"had_damage", type logical}, {"quoted_total", type number}, {"revenue", type number}, {"revenue_base", type number}, {"revenue_extras", type number}, {"revenue_fees", type number}}, "en-US")
+				in
+				    Typed
+

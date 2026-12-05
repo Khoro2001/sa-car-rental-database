@@ -1,0 +1,18 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["reservation_facts", "monthly_revenue", "monthly_utilisation", "lost_demand", "branch_flows", "fleet_status", "customer_value"]
+
+ref table reservation_facts
+ref table monthly_revenue
+ref table monthly_utilisation
+ref table lost_demand
+ref table branch_flows
+ref table fleet_status
+ref table customer_value
+

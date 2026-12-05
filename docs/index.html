@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car-Rental Operations Database</title>
+<meta name="description" content="Operations reporting from a PostgreSQL car-rental database: revenue, fleet utilisation, lost demand and data integrity.">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+  :root { --navy:#1F3A5F; --teal:#2A7F8E; --ink:#1F2933; --muted:#607080; --line:#E3E8EE; --bg:#F5F7FA;
+          --green:#2E9E5B; --red:#D64545; --amber:#E59A00; --grey:#7A8899; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--navy); color:#fff; padding:22px 32px 18px; }
+  header h1 { margin:0; font-size:24px; font-weight:600; }
+  header p { margin:6px 0 0; color:#C9D6E6; font-size:14px; }
+  main { max-width:1280px; margin:0 auto; padding:20px 24px 40px; }
+  .kpis { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:16px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi .label { font-size:12px; color:var(--muted); }
+  .kpi .value { font-size:24px; font-weight:600; margin-top:4px; }
+  .kpi .delta { font-size:12px; margin-top:4px; color:var(--grey); }
+  .good { color:var(--green) !important; } .bad { color:var(--red) !important; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:12px; }
+  .grid2 .card { margin-bottom:0; }
+  .card h2 { margin:0 0 4px; font-size:15px; font-weight:600; color:var(--navy); }
+  .card .sub { font-size:12px; color:var(--muted); margin-bottom:10px; }
+  .chartbox { position:relative; height:280px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:12px; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .rules { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .rules div { background:var(--bg); border-radius:8px; padding:10px 12px; font-size:12.5px; line-height:1.45; }
+  .rules b { display:block; color:var(--navy); margin-bottom:3px; font-size:13px; }
+  .badge { display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; background:#E3F4EA; color:#1E7A45; }
+  .note { background:#FFF8E6; border:1px solid #F3DFA8; color:#6B5310; padding:10px 14px; border-radius:8px; font-size:13px; margin-bottom:16px; }
+  #error { display:none; background:#FBE4E4; color:#9B2C2C; padding:12px 16px; border-radius:8px; margin-bottom:16px; }
+  footer { max-width:1280px; margin:0 auto; padding:0 24px 40px; font-size:13px; color:var(--muted); line-height:1.6; }
+  footer a { color:var(--teal); }
+  @media (max-width:1000px) { .kpis { grid-template-columns:repeat(3,1fr); } .grid2, .rules { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Car-Rental Operations Database</h1>
+  <p>Reporting from a PostgreSQL database that runs a fictional South African car-rental company: 10 branches, 208 cars. <span id="refreshed"></span></p>
+</header>
+<main>
+  <div id="error"></div>
+  <div class="note">The company, customers and fleet are fictional. Every booking, pickup and return was made through the database's own business functions by a simulation, so all the rules below were exercised on real transactions.</div>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <h2>Monthly revenue by type</h2>
+    <div class="sub">Invoice lines by month charged (R thousands). Fees include late returns, extra kilometres, fuel, one-way fees, damage, cancellations and no-shows.</div>
+    <div class="chartbox"><canvas id="revChart"></canvas></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Fleet utilisation by category</h2>
+      <div class="sub">Share of available car-days spent out on rent, by month (%).</div>
+      <div class="chartbox"><canvas id="utilChart"></canvas></div>
+    </section>
+    <section class="card">
+      <h2>Lost demand: booking requests refused for lack of a car</h2>
+      <div class="sub">Last 12 months, estimated revenue turned away by branch (R thousands), after customers had tried other cars and nearby branches.</div>
+      <div class="chartbox"><canvas id="lostChart"></canvas></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Revenue by branch</h2>
+      <div class="sub">Last 12 months (R thousands), by pickup branch.</div>
+      <div class="chartbox"><canvas id="branchChart"></canvas></div>
+    </section>
+    <section class="card">
+      <h2>Operational rates</h2>
+      <div class="sub">Last 12 months, % of bookings (cancellations, no-shows) or completed rentals (the rest).</div>
+      <div class="chartbox"><canvas id="rateChart"></canvas></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Busiest one-way routes</h2>
+      <div class="sub">Cars that end up at another branch have to be driven back; the database plans those transfers nightly.</div>
+      <table id="flowTable"></table>
+    </section>
+    <section class="card">
+      <h2>Customer segments</h2>
+      <div class="sub">From completed rentals. Personal details never leave the operational schema.</div>
+      <table id="segTable"></table>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Rules the database enforces itself</h2>
+    <div class="sub">These hold for every client and script, because they live in the database, not in application code.</div>
+    <div class="rules">
+      <div><b>No double bookings</b>An exclusion constraint makes it impossible for one car to hold two overlapping live bookings, even under concurrent requests.</div>
+      <div><b>Eligibility</b>Drivers under 21, or with a licence that expires before the return date, are refused with a specific error code.</div>
+      <div><b>Pricing</b>Each day is priced at the rate valid on that date times the season multiplier. Price lists never overlap.</div>
+      <div><b>Free upgrades</b>If the booked car is not ready at pickup, another is allocated; if none, the next category up at the booked price.</div>
+      <div><b>Automatic servicing</b>A trigger sends a car to the workshop when it passes its service interval.</div>
+      <div><b>Fleet rebalancing</b>A nightly job drives idle cars back to their home branch after one-way rentals, and records the cost.</div>
+      <div><b>Status flow</b>Bookings only move forward (booked → active → completed) and closed bookings are frozen.</div>
+      <div><b>Append-only finance</b>Invoice lines and payments cannot be deleted. Every completed rental reconciles to the cent.</div>
+      <div><b>Row-level security</b>Counter staff see only their own branch's bookings. Analysts read reporting views with no personal data.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Database health</h2>
+    <div class="sub">Row counts from the latest build, and the reconciliation check that runs in CI.</div>
+    <table id="dbTable"></table>
+  </section>
+</main>
+<footer>
+  Code, schema and documentation: <a href="https://github.com/Khoro2001/sa-car-rental-database">github.com/Khoro2001/sa-car-rental-database</a>.
+  Rebuilt from scratch and re-simulated every Monday by GitHub Actions.
+</footer>
+<script>
+const params = new URLSearchParams(location.search);
+const BASE = params.get("data") || "https://raw.githubusercontent.com/Khoro2001/sa-car-rental-database/main/data/reports/";
+const PAL = ["#1F3A5F", "#2A7F8E", "#E59A00", "#7A5195", "#D64545", "#2E9E5B", "#7A8899", "#B5651D", "#4C9BE8"];
+Chart.defaults.font.family = '"Segoe UI",system-ui,sans-serif'; Chart.defaults.font.size = 11; Chart.defaults.color = "#607080";
+const csv = p => new Promise((ok, bad) => Papa.parse(BASE + p, { download:true, header:true, skipEmptyLines:true,
+  dynamicTyping:f => !/month|date|branch|category|code|type|segment|tier|province|status|reference/.test(f), complete:r => ok(r.data), error:bad }));
+const fmt = (v, d=0) => v == null || isNaN(v) ? "–" : Number(v).toLocaleString("en-US", { minimumFractionDigits:d, maximumFractionDigits:d });
+const rand = v => "R" + (v >= 1e6 ? fmt(v / 1e6, 1) + "m" : fmt(v));
+const opts = (extra={}) => ({ responsive:true, maintainAspectRatio:false, animation:false,
+  plugins:{ legend:{ position:"bottom", labels:{ boxWidth:12 } } }, scales:{ x:{ grid:{ display:false } }, y:{ grid:{ color:"#EEF1F4" } } }, ...extra });
+const lastYear = m => m >= new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 7);
+
+(async () => {
+  try {
+    const [rev, util, lost, flows, cust, kpi] = await Promise.all([
+      csv("monthly_revenue.csv"), csv("monthly_utilisation.csv"), csv("lost_demand.csv"), csv("branch_flows.csv"),
+      csv("customer_value.csv"), fetch(BASE + "kpi_summary.json").then(r => r.json())]);
+    document.getElementById("refreshed").textContent = `Data as of ${String(kpi.generated_at).slice(0, 10)}.`;
+    const card = (label, value, delta, cls="") => `<div class="kpi"><div class="label">${label}</div><div class="value">${value}</div><div class="delta ${cls}">${delta}</div></div>`;
+    document.getElementById("kpis").innerHTML =
+      card("Revenue, last 12 months", rand(kpi.revenue_12m), `${kpi.revenue_growth_pct > 0 ? "+" : ""}${kpi.revenue_growth_pct}% on the previous 12 months`, kpi.revenue_growth_pct > 0 ? "good" : "bad") +
+      card("Completed rentals", fmt(kpi.rentals_12m), `${kpi.avg_rental_days} days on average`) +
+      card("Revenue per rental", rand(kpi.avg_revenue_per_rental), "including fees and extras") +
+      card("Fleet utilisation", kpi.avg_utilisation_pct + "%", `${kpi.fleet_size} cars, last 12 months`) +
+      card("Revenue turned away", rand(kpi.lost_revenue_no_car_12m), `${fmt(kpi.rejected_requests_12m)} requests with no car`, "bad") +
+      card("Reconciliation exceptions", fmt(kpi.reconciliation_exceptions), kpi.reconciliation_exceptions == 0 ? "every rental paid to the cent" : "check payments", kpi.reconciliation_exceptions == 0 ? "good" : "bad");
+
+    // revenue by month and type
+    const months = [...new Set(rev.map(r => r.month.slice(0, 7)))].sort().slice(0, -0 || undefined);
+    const groups = { "Base rental":["base"], "Extras":["extra"], "Fees":["one_way","late_return","excess_km","fuel","damage","cancellation","no_show"] };
+    new Chart(document.getElementById("revChart"), { type:"bar", data:{ labels:months, datasets:Object.entries(groups).map(([name, types], i) => ({
+      label:name, backgroundColor:PAL[i], data:months.map(m => rev.filter(r => r.month.startsWith(m) && types.includes(r.charge_type)).reduce((s, r) => s + r.revenue, 0) / 1000) })) },
+      options:opts({ scales:{ x:{ stacked:true, grid:{ display:false } }, y:{ stacked:true, grid:{ color:"#EEF1F4" } } } }) });
+
+    // utilisation
+    const um = [...new Set(util.map(r => r.month.slice(0, 7)))].sort();
+    const cats = ["ECON","COMP","MID","SUV","BAKKIE","PREM","VAN"];
+    new Chart(document.getElementById("utilChart"), { type:"line", data:{ labels:um, datasets:cats.map((c, i) => ({ label:c, borderColor:PAL[i], pointRadius:0, borderWidth:1.6, tension:0.2,
+      data:um.map(m => (util.find(r => r.month.startsWith(m) && r.category_code === c) || {}).utilisation_pct) })) }, options:opts({ scales:{ x:{ grid:{ display:false } }, y:{ min:0, max:100, grid:{ color:"#EEF1F4" } } } }) });
+
+    // lost demand by branch
+    const ly = lost.filter(r => lastYear(r.month.slice(0, 7)) && r.reason_code === "RN001");
+    const lb = Object.entries(ly.reduce((a, r) => (a[r.branch] = (a[r.branch] || 0) + r.estimated_revenue, a), {})).sort((a, b) => b[1] - a[1]);
+    new Chart(document.getElementById("lostChart"), { type:"bar", data:{ labels:lb.map(x => x[0]), datasets:[{ data:lb.map(x => x[1] / 1000), backgroundColor:"#D64545" }] },
+      options:opts({ indexAxis:"y", plugins:{ legend:{ display:false } } }) });
+
+    // revenue by branch
+    const rb = Object.entries(rev.filter(r => lastYear(r.month.slice(0, 7))).reduce((a, r) => (a[r.branch] = (a[r.branch] || 0) + r.revenue, a), {})).sort((a, b) => b[1] - a[1]);
+    new Chart(document.getElementById("branchChart"), { type:"bar", data:{ labels:rb.map(x => x[0]), datasets:[{ data:rb.map(x => x[1] / 1000), backgroundColor:"#1F3A5F" }] },
+      options:opts({ plugins:{ legend:{ display:false } } }) });
+
+    const rates = [["Cancelled", kpi.cancellation_rate_pct], ["No-show", kpi.no_show_rate_pct], ["Returned late", kpi.late_return_rate_pct],
+                   ["One-way", kpi.one_way_rate_pct], ["Damage", kpi.damage_rate_pct], ["Free upgrade", kpi.upgrade_rate_pct]];
+    new Chart(document.getElementById("rateChart"), { type:"bar", data:{ labels:rates.map(r => r[0]), datasets:[{ data:rates.map(r => r[1]), backgroundColor:"#2A7F8E" }] },
+      options:opts({ plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:c => c.raw + "%" } } } }) });
+
+    const fl = flows.filter(f => f.from_branch !== f.to_branch).sort((a, b) => b.rentals - a.rentals).slice(0, 8);
+    document.getElementById("flowTable").innerHTML = `<tr><th>From</th><th>To</th><th class="num">Rentals</th></tr>` +
+      fl.map(f => `<tr><td>${f.from_branch}</td><td>${f.to_branch}</td><td class="num">${fmt(f.rentals)}</td></tr>`).join("");
+
+    const segs = Object.entries(cust.reduce((a, c) => { const s = a[c.segment] ||= { n:0, rev:0, rentals:0 }; s.n++; s.rev += c.revenue; s.rentals += c.rentals; return a; }, {}))
+      .sort((a, b) => b[1].rev - a[1].rev);
+    document.getElementById("segTable").innerHTML = `<tr><th>Segment</th><th class="num">Customers</th><th class="num">Rentals</th><th class="num">Revenue</th><th class="num">Per customer</th></tr>` +
+      segs.map(([s, v]) => `<tr><td>${s}</td><td class="num">${fmt(v.n)}</td><td class="num">${fmt(v.rentals)}</td><td class="num">${rand(v.rev)}</td><td class="num">${rand(v.rev / v.n)}</td></tr>`).join("");
+
+    const t = kpi.table_rows;
+    const show = [["reservation","Reservations"],["rental","Rental agreements"],["charge_line","Invoice lines"],["payment","Payments"],["booking_rejection","Refused requests"],
+                  ["maintenance","Workshop jobs"],["vehicle_transfer","Fleet transfers"],["damage_report","Damage reports"],["audit_log","Audit log entries"]];
+    document.getElementById("dbTable").innerHTML = `<tr><th>Table</th><th class="num">Rows</th><th>Table</th><th class="num">Rows</th><th>Table</th><th class="num">Rows</th></tr>` +
+      [0, 3, 6].map(i => `<tr>${show.slice(i, i + 3).map(([k, l]) => `<td>${l}</td><td class="num">${fmt(t[k])}</td>`).join("")}</tr>`).join("") +
+      `<tr><td colspan="6">${kpi.functions} database functions · ${kpi.reporting_views} reporting views · <span class="badge">${kpi.reconciliation_exceptions} reconciliation exceptions</span></td></tr>`;
+  } catch (e) {
+    const el = document.getElementById("error"); el.style.display = "block"; el.textContent = "Could not load the data: " + e;
+  }
+})();
+</script>
+</body>
+</html>

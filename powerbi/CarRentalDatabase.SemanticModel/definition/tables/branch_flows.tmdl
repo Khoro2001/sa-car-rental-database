@@ -1,0 +1,43 @@
+table branch_flows
+	lineageTag: 083b4186-d551-52db-ae9e-cbbd3631a378
+
+	measure 'One-way Rentals' = CALCULATE ( SUM ( branch_flows[rentals] ), FILTER ( branch_flows, branch_flows[from_branch] <> branch_flows[to_branch] ) )
+		formatString: #,0
+		lineageTag: f76f4e08-03b8-5829-b597-56c7593910de
+
+	column from_branch
+		dataType: string
+		lineageTag: e465b878-0a26-5cc0-b19c-29733e080414
+		summarizeBy: none
+		sourceColumn: from_branch
+
+		annotation SummarizationSetBy = User
+
+	column to_branch
+		dataType: string
+		lineageTag: f6885139-21ec-5d0d-b1e9-63fb400df63b
+		summarizeBy: none
+		sourceColumn: to_branch
+
+		annotation SummarizationSetBy = User
+
+	column rentals
+		dataType: int64
+		lineageTag: 6cbc763e-16d2-57bd-96ba-cd038db21b4c
+		summarizeBy: none
+		sourceColumn: rentals
+
+		annotation SummarizationSetBy = User
+
+	partition branch_flows = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/sa-car-rental-database/main/data/reports/branch_flows.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"from_branch", "to_branch", "rentals"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"from_branch", type text}, {"to_branch", type text}, {"rentals", Int64.Type}}, "en-US")
+				in
+				    Typed
+
