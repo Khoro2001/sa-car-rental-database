@@ -1,0 +1,56 @@
+name: Build, test and simulate
+on:
+  push:
+    branches: [main]
+    paths: ["db/**", "sim/**", "scripts/**", "tests/**", "requirements.txt", ".github/workflows/**"]
+  schedule:
+    - cron: "41 3 * * 1"      # every Monday: rebuild and simulate up to today
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      RENTAL_ADMIN_DSN: "host=localhost user=postgres dbname=postgres"
+      RENTAL_DSN: "host=localhost user=postgres dbname=rental"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Database tests (21 rules)
+        run: python -m pytest -q
+      - name: Build the database from scratch
+        run: |
+          psql "$RENTAL_ADMIN_DSN" -c "CREATE DATABASE rental"
+          python scripts/build_db.py
+      - name: Simulate operations from January 2025 to today
+        run: python sim/simulate.py
+      - name: Check every rental reconciles
+        run: |
+          n=$(psql "$RENTAL_DSN" -tAc "SELECT count(*) FROM reporting.reconciliation_exceptions")
+          echo "reconciliation exceptions: $n"; test "$n" -eq 0
+      - name: Benchmark indexes
+        run: python scripts/benchmark.py
+      - name: Export reports and ER diagram
+        run: python scripts/export_reports.py
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/performance.md docs/erd.md
+          git diff --cached --quiet || (git commit -m "Rebuild and simulate to $(date -u +%Y-%m-%d)" && git pull --rebase && git push)
