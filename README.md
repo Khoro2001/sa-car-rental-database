@@ -164,6 +164,21 @@ A Power BI Project (PBIP) in `powerbi/`, with the semantic model and report page
 
 ---
 
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Database | PostgreSQL 16 |
+| Database features | PL/pgSQL functions and triggers, exclusion constraints (btree_gist), range types, row-level security, B-tree, partial and BRIN indexes |
+| Simulation and scripts | Python 3.12 (psycopg 3, pandas) |
+| Testing | pytest against a real PostgreSQL database |
+| CI | GitHub Actions with a PostgreSQL service container (build, test, simulate, reconcile, benchmark, export) |
+| Documentation | Mermaid entity-relationship diagram generated from the catalogue; benchmark report |
+| Dashboard | HTML, CSS and JavaScript with Chart.js and PapaParse, hosted on GitHub Pages |
+| BI | Power BI Project (PBIP): TMDL semantic model, PBIR report, DAX measures |
+
+---
+
 ## Skills demonstrated
 
 - **Relational design:** third normal form, natural and surrogate keys, enumerated types, generated columns, temporal price history
