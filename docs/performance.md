@@ -2,15 +2,15 @@
 
 Measured on the simulated data set by `scripts/benchmark.py`, which the pipeline re-runs on every build. Each query ran 15 times with the index and 15 times without it (the index is dropped inside a transaction and rolled back). Times are medians of PostgreSQL's own execution time.
 
-Data size: 22,962 reservations, 38,790 invoice lines, 80,314 audit rows.
+Data size: 23,019 reservations, 38,995 invoice lines, 80,589 audit rows.
 
 | Query | Index | Index size | Without index | With index | Faster by | Plan without → with |
 |---|---|---|---:|---:|---:|---|
-| Find free cars for a booking (runs on every booking request) | `reservation_vehicle_pickup_idx` | 936 kB | 111.276 ms | 1.435 ms | 78× | Bitmap Heap Scan on reservation → Bitmap Heap Scan on reservation |
-| Today's pickups at one branch (counter screen) | `reservation_live_pickups_idx` | 400 kB | 1.654 ms | 0.015 ms | 110× | Bitmap Heap Scan on reservation → Index Scan on reservation |
-| A customer's rental history | `reservation_customer_idx` | 1008 kB | 1.109 ms | 0.009 ms | 123× | Seq Scan on reservation → Index Scan on reservation |
-| Invoice lines for one reservation | `charge_line_reservation_idx` | 872 kB | 1.216 ms | 0.004 ms | 304× | Seq Scan on charge_line → Index Scan on charge_line |
-| Revenue for one month (BRIN index on a time-ordered table) | `charge_line_created_brin` | 24 kB | 7.111 ms | 3.567 ms | 2× | Seq Scan on charge_line → Bitmap Heap Scan on charge_line |
+| Find free cars for a booking (runs on every booking request) | `reservation_vehicle_pickup_idx` | 944 kB | 123.662 ms | 1.102 ms | 112× | Bitmap Heap Scan on reservation → Bitmap Heap Scan on reservation |
+| Today's pickups at one branch (counter screen) | `reservation_live_pickups_idx` | 320 kB | 1.316 ms | 0.012 ms | 110× | Bitmap Heap Scan on reservation → Index Scan on reservation |
+| A customer's rental history | `reservation_customer_idx` | 1088 kB | 1.269 ms | 0.014 ms | 91× | Seq Scan on reservation → Index Scan on reservation |
+| Invoice lines for one reservation | `charge_line_reservation_idx` | 864 kB | 1.429 ms | 0.007 ms | 204× | Seq Scan on charge_line → Index Scan on charge_line |
+| Revenue for one month (BRIN index on a time-ordered table) | `charge_line_created_brin` | 24 kB | 9.664 ms | 4.835 ms | 2× | Seq Scan on charge_line → Bitmap Heap Scan on charge_line |
 
 ## Notes
 
