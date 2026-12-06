@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com" data-theme>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin data-theme>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Saira:wght@400;500;600&display=swap" data-theme>
 <title>Car-Rental Operations Database</title>
 <meta name="description" content="Operations reporting from a PostgreSQL car-rental database: revenue, fleet utilisation, lost demand and data integrity.">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script id="chart-theme">if (window.Chart) { Chart.defaults.font.family = "Saira, system-ui, sans-serif"; Chart.defaults.color = "#47505C"; Chart.defaults.borderColor = "rgba(30,36,44,.09)"; }</script>
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <style>
   :root { --navy:#1F3A5F; --teal:#2A7F8E; --ink:#1F2933; --muted:#607080; --line:#E3E8EE; --bg:#F5F7FA;
@@ -58,6 +62,22 @@
     .big, #pill { flex: none; min-width: auto; }
     .status, #verdict, .verdict { flex-wrap: wrap; }
   }
+</style>
+<style id="theme">
+  :root { --navy:#22272F; --ink:#1E232A; --muted:#5B6470; --line:#D9DDE2; --bg:#ECEEF0; --green:#1E8A4F; --red:#D64532; --orange:#F26B1D; }
+  body { font-family:Saira, system-ui, sans-serif; }
+  header { background:linear-gradient(180deg, #2A3039, #1C2027); padding:34px 36px 30px; border-bottom:4px solid var(--orange); }
+  header h1 { display:inline-block; font-family:'Saira Condensed', sans-serif; font-weight:800; font-size:clamp(24px, 4.4vw, 44px); letter-spacing:.04em;
+    color:#141414; background:#FFFFFF; border:3px solid #141414; outline:3px solid #fff; border-radius:8px; padding:4px 18px 2px; box-shadow:0 0 0 6px #1C2027; }
+  header p { color:#C2C9D2; font-size:15px; margin-top:16px; }
+  .note { border-radius:6px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:6px; border-left:5px solid var(--orange); }
+  .kpi .label { font-weight:500; }
+  .kpi .value { font-family:'Saira Condensed', sans-serif; font-weight:700; font-size:34px; letter-spacing:.01em; }
+  .card { border-radius:6px; }
+  .card h2 { font-family:'Saira Condensed', sans-serif; font-weight:700; font-size:21px; letter-spacing:.02em; color:#1E232A; }
+  .rules div { border-left:3px solid var(--orange); border-radius:4px; }
+  @media (max-width:760px) { header { padding:24px 16px 22px; } .kpi .value { font-size:28px; } }
 </style>
 </head>
 <body>
